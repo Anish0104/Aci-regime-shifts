@@ -55,3 +55,20 @@ python -m unittest discover -s tests -v
 - Oct 27: ACI implemented and validated
 - Nov 2: Midpoint check-in
 - Dec 1: Final report and public repo
+
+## Chronos forecasts
+
+Open the [Colab notebook](experiments/chronos_colab.ipynb) in a GPU runtime to export
+one-step median forecasts from Amazon Chronos-T5 Small. Each target uses the previous
+512 observations. Extract the downloaded archive under `results/` so the forecasts
+land in `results/chronos/`. Then evaluate the saved predictions with:
+
+```bash
+python -m experiments.runner --quick --models chronos --datasets ar1 uci entsoe
+```
+
+Omit `--quick` in both steps for the full seed grid. The evaluation step uses the cached
+forecasts and runs without a GPU or the Chronos package.
+
+For UCI runs saved before seasonal scaling was introduced, use `--force` to regenerate
+the existing run records with the corrected shift size.

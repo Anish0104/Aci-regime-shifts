@@ -23,9 +23,11 @@ import torch
 
 from data.synthetic import generate_ar1
 from data.uci import load_uci
+from data.entsoe import load_entsoe
 from data.shifts import inject_shift
 from data.splits import chronological_split, make_windows
 from models.lstm import LSTMForecaster
+from models.chronos import CONTEXT_LENGTH, load_cached
 from conformal.split import split_conformal
 from conformal.aci import aci
 from metrics.coverage import hits, rolling_coverage, recovery_time, longest_miss_streak, mean_width
@@ -50,6 +52,11 @@ def _uci_base():
     return load_uci()
 
 
+@functools.lru_cache(maxsize=1)
+def _entsoe_base():
+    return load_entsoe()
+
+
 def load_series(cfg):
     """Return (series, shift_at) for a config."""
     if cfg["dataset"] == "ar1":
@@ -58,6 +65,8 @@ def load_series(cfg):
     if cfg["dataset"] == "uci":
         return inject_shift(_uci_base(), cfg["shift_type"], cfg["speed"], cfg["severity"],
                             seed=cfg["seed"])
+    if cfg["dataset"] == "entsoe":
+        return _entsoe_base()
     raise ValueError(f"unknown dataset {cfg['dataset']!r}")
 
 
@@ -77,12 +86,19 @@ def run_one(cfg):
     set_seed(cfg["seed"])
     series, shift_at = load_series(cfg)
     a, b = chronological_split(len(series))                  # chronological, never shuffled
-    X, y = make_windows(series, cfg["L"])
-    idx = np.arange(cfg["L"], len(series))                   # time index each row predicts
-    tr, ca, te = idx < a, (idx >= a) & (idx < b), idx >= b
-    model = MODELS[cfg["model"]](cfg["seed"]).fit(X[tr], y[tr])
-    cal = np.abs(y[ca] - model.predict(X[ca]))
-    preds, y_te, shift = model.predict(X[te]), y[te], shift_at - b
+    shift = shift_at - b
+    if cfg["model"] == "chronos":
+        cfg = {**cfg, "L": CONTEXT_LENGTH}
+        cached = load_cached(cfg["run_id"], series, a)
+        cal = np.abs(series[a:b] - cached[:b-a])
+        preds, y_te = cached[b-a:], series[b:]
+    else:
+        X, y = make_windows(series, cfg["L"])
+        idx = np.arange(cfg["L"], len(series))               # time index each row predicts
+        tr, ca, te = idx < a, (idx >= a) & (idx < b), idx >= b
+        model = MODELS[cfg["model"]](cfg["seed"]).fit(X[tr], y[tr])
+        cal = np.abs(y[ca] - model.predict(X[ca]))
+        preds, y_te = model.predict(X[te]), y[te]
 
     metrics = [dict(method="Split CP", gamma=0.0,
                     **score(*split_conformal(preds, cal, cfg["alpha"]), y_te, shift, cfg["window"]))]

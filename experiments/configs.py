@@ -38,6 +38,11 @@ def expand_grid(quick=False, grid=None):
     configs = []
     for seed, dataset, model, shift_type, speed, severity in itertools.product(
             seeds, g["dataset"], g["model"], g["shift_type"], g["speed"], g["severity"]):
+        if dataset == "entsoe":
+            # One observed lockdown per seed and model.
+            if (shift_type, speed, severity) != (g["shift_type"][0], g["speed"][0], g["severity"][0]):
+                continue
+            shift_type, speed, severity = "lockdown", "observed", 0.0
         configs.append(dict(
             run_id=make_run_id(dataset, model, shift_type, speed, severity, seed),
             dataset=dataset, model=model, shift_type=shift_type, speed=speed,
