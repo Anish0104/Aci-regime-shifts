@@ -8,32 +8,46 @@ ML II, Fall 2026, Rutgers University
 
 | Member | Role | Owns |
 |---|---|---|
-| Anish Shirodkar |  modeling and methods | `models/`, `conformal/`, `metrics/`; repo and code reviews |
+| Anish Shirodkar | Project lead; modeling and methods | `models/`, `conformal/`, `metrics/`; repo and code reviews |
 | Anand Patel | Data engineering | `data/` (AR(1) generator, UCI and ENTSO-E loaders), Chronos pipeline |
 | Santanu Agarwal | Experiment infrastructure | `experiments/` (configs, runner, seeding), `results/`, plotting |
 
 ## Structure
 
 - `data/` — synthetic AR(1) generator with controlled shifts; UCI Electricity and ENTSO-E loaders
-- `models/` — LSTM, GRU, fixed-window MLP, CQR quantile head, Chronos wrapper
-- `conformal/` — Split Conformal, ACI
-- `metrics/` — coverage, rolling coverage, recovery time, interval width, miscoverage streaks
-- `experiments/` — configs and experiment runner
+- `models/` — LSTM, GRU, fixed-window MLP, and LSTM quantile (CQR) forecasters
+- `conformal/` — Split Conformal, ACI, CQR (split and ACI), and post-shift oracle reference
+- `metrics/` — coverage, rolling coverage, recovery time (including trough-based), interval width and instability, miscoverage streaks
+- `experiments/` — configs, experiment runner, and check scripts
 - `results/` — one JSON per run (not committed)
+- `tests/` — unit tests for conformal methods, metrics, and forecasters
 - `notebooks/` — exploration and plots
 
 ## Workflow
 
 1. Never push directly to `main`.
-2. Create a branch per task: `git checkout -b <name>/<task>` (e.g. `anand/ar1-generator`).
-3. Push and open a pull request; Anish reviews and merges.
-4. Pull `main` before starting new work: `git checkout main && git pull`.
+2. Work on your own branch (`anish`, `anand`, `santanu`).
+3. Pull `main` before starting new work: `git checkout main && git pull` (or merge `main` into your branch).
+4. Push your branch and open a pull request into `main`; Anish reviews and merges.
 
 ## Setup
 
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+## Running
+
+```bash
+python -m experiments.first_result
+python -m experiments.midpoint_sweep
+python -m experiments.runner --quick --datasets ar1
+python -m experiments.aggregate
+python -m experiments.check_models
+python -m unittest discover -s tests -v
+```
 
 ## Milestones
 
