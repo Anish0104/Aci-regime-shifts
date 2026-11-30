@@ -5,7 +5,8 @@ import numpy as np
 def inject_shift(series, shift_type, speed, severity, shift_at=None, ramp=300, seed=0):
     """Return a shifted copy and its onset index.
 
-    Scale is estimated from the first 60% only. Variance severity is a
+    Scale is the population standard deviation of 24-hour differences
+    wholly within the first 60% of this hourly series. Variance severity is a
     standard-deviation multiplier (>= 1); independent Gaussian noise supplies
     the additional variance. Gradual effects start at zero at shift_at and
     reach full strength at shift_at + ramp, matching generate_ar1.
@@ -28,7 +29,10 @@ def inject_shift(series, shift_type, speed, severity, shift_at=None, ramp=300, s
     if not isinstance(shift_at, (int, np.integer)):
         raise ValueError("shift_at must be an integer")
     assert test_start <= shift_at < n, "shift must start in the last 20%"
-    scale = x[:int(0.6 * n)].std()
+    train = x[:int(0.6 * n)]
+    if len(train) <= 24:
+        raise ValueError("training segment must contain more than 24 hourly observations")
+    scale = (train[24:] - train[:-24]).std()
     steps = np.arange(n - shift_at)
     weight = np.ones(len(steps)) if speed == "abrupt" else np.clip(steps / ramp, 0, 1)
     if shift_type == "mean":

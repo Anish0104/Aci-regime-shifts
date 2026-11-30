@@ -12,18 +12,23 @@ from . import uci, entsoe
 class DataTests(unittest.TestCase):
     def test_mean_and_ramp(self):
         x = np.arange(100., dtype=float)
+        x[:60] += np.arange(60.) % 7
+        original = x.copy()
+        scale = (x[24:60] - x[:36]).std()
         for speed in ("abrupt", "gradual"):
             y, s = inject_shift(x, "mean", speed, 2, ramp=4)
             self.assertEqual(s, 85)
             np.testing.assert_array_equal(y[:s], x[:s])
-            self.assertAlmostEqual(y[s+4]-x[s+4], 2*x[:60].std())
-            self.assertAlmostEqual(y[s]-x[s], 2*x[:60].std() if speed == "abrupt" else 0)
-        np.testing.assert_array_equal(x, np.arange(100.))
+            self.assertAlmostEqual(y[s+4]-x[s+4], 2*scale)
+            self.assertAlmostEqual(y[s]-x[s], 2*scale if speed == "abrupt" else 0)
+        np.testing.assert_array_equal(x, original)
 
     def test_variance_and_seed(self):
         x = np.random.default_rng(1).normal(size=200000)
         y, s = inject_shift(x, "variance", "abrupt", 3)
-        self.assertAlmostEqual(y[s:].std()/x[:120000].std(), 3, delta=.08)
+        scale = (x[24:120000] - x[:119976]).std()
+        noise = np.random.default_rng(0).standard_normal(len(x) - s)
+        np.testing.assert_allclose(y[s:] - x[s:], np.sqrt(8) * scale * noise)
         np.testing.assert_array_equal(y[:s], x[:s])
         np.testing.assert_array_equal(y, inject_shift(x, "variance", "abrupt", 3)[0])
         np.testing.assert_array_equal(x, inject_shift(x, "variance", "gradual", 1)[0])
