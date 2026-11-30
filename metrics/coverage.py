@@ -73,3 +73,31 @@ def width_instability(lo, hi):
         "width_tv": float(np.mean(diffs)) if len(diffs) > 0 else float("nan"),
         "frac_infinite": float(np.mean(~finite)) if len(w) > 0 else float("nan"),
     }
+
+
+def capped_widths(lo, hi, cal_scores=None, cap=None):
+    """Interval widths with non-finite entries replaced by `cap` (default: 2 * max(cal_scores))."""
+    w = np.asarray(hi, dtype=float) - np.asarray(lo, dtype=float)
+    if cap is None:
+        if cal_scores is None:
+            raise ValueError("Provide cal_scores or cap")
+        cap = 2.0 * float(np.max(cal_scores))
+    cap_arr = np.broadcast_to(np.asarray(cap, dtype=float), w.shape)
+    return np.where(np.isfinite(w), w, cap_arr)
+
+
+def mean_width_capped(lo, hi, cal_scores=None, cap=None):
+    """Mean interval width after capping non-finite widths."""
+    return float(np.mean(capped_widths(lo, hi, cal_scores, cap=cap)))
+
+
+def finite_coverage(y, lo, hi):
+    """Coverage computed only over steps with finite interval widths; NaN if none."""
+    y = np.asarray(y, dtype=float)
+    lo = np.asarray(lo, dtype=float)
+    hi = np.asarray(hi, dtype=float)
+    finite = np.isfinite(hi - lo)
+    if not np.any(finite):
+        return float("nan")
+    return float(np.mean((y[finite] >= lo[finite]) & (y[finite] <= hi[finite])))
+

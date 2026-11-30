@@ -6,7 +6,13 @@ from conformal.split import split_conformal, conformal_quantile
 from conformal.aci import aci
 from conformal.oracle import oracle_split
 from conformal.cqr import cqr_scores, cqr_quantile, split_cqr, aci_cqr
-from metrics.coverage import recovery_time_from_trough, width_instability
+from metrics.coverage import (
+    recovery_time_from_trough,
+    width_instability,
+    capped_widths,
+    mean_width_capped,
+    finite_coverage,
+)
 from models.gru import GRUForecaster
 from models.mlp import MLPForecaster
 from models.lstm_cqr import LSTMQuantileForecaster
@@ -79,6 +85,27 @@ class TestMetrics(unittest.TestCase):
         self.assertAlmostEqual(stats["width_std"], np.sqrt(2.75))
         self.assertAlmostEqual(stats["width_tv"], 3.0)
         self.assertAlmostEqual(stats["frac_infinite"], 0.2)
+
+    def test_capped_widths_and_mean_width_capped(self):
+        cal = np.array([1.0, 2.5, 4.0])  # max = 4.0 -> default cap = 8.0
+        lo = np.array([0.0, -np.inf, 1.0, np.inf])
+        hi = np.array([2.0, np.inf, 4.0, -np.inf])
+        cw = capped_widths(lo, hi, cal)
+        np.testing.assert_allclose(cw, [2.0, 8.0, 3.0, 8.0])
+        self.assertAlmostEqual(mean_width_capped(lo, hi, cal), 5.25)
+
+        per_step_cap = np.array([10.0, 6.0, 10.0, 10.0])
+        cw_custom = capped_widths(lo, hi, cal, cap=per_step_cap)
+        np.testing.assert_allclose(cw_custom, [2.0, 6.0, 3.0, 10.0])
+        self.assertAlmostEqual(mean_width_capped(lo, hi, cal, cap=per_step_cap), 5.25)
+
+    def test_finite_coverage_ignores_infinite_intervals(self):
+        y = np.array([1.0, 100.0, 5.0, 0.0])
+        lo = np.array([0.0, -np.inf, 0.0, np.inf])
+        hi = np.array([2.0, np.inf, 2.0, -np.inf])
+        # finite indices are 0 (hit: 1.0 in [0, 2]) and 2 (miss: 5.0 not in [0, 2])
+        self.assertAlmostEqual(finite_coverage(y, lo, hi), 0.5)
+        self.assertTrue(np.isnan(finite_coverage(y[[1, 3]], lo[[1, 3]], hi[[1, 3]])))
 
 
 class TestForecasters(unittest.TestCase):
