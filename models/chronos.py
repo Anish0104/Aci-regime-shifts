@@ -47,9 +47,9 @@ def series_digest(series):
     return hashlib.sha256(np.asarray(series, dtype="<f4").tobytes()).hexdigest()
 
 
-def load_cached(run_id, series, first_target):
+def load_cached(run_id, series, first_target, *, cache_dir=CACHE_DIR):
     """Load forecasts after checking the exact series and target alignment."""
-    path = CACHE_DIR / f"{run_id}.npz"
+    path = cache_dir / f"{run_id}.npz"
     with np.load(path, allow_pickle=False) as cache:
         if (cache["model"].item() != MODEL_ID or cache["context"].item() != CONTEXT_LENGTH
                 or cache["first_target"].item() != first_target

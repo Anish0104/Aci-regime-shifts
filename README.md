@@ -60,7 +60,8 @@ python -m unittest discover -s tests -v
 
 Open the [Colab notebook](experiments/chronos_colab.ipynb) in a GPU runtime to export
 one-step median forecasts from Amazon Chronos-T5 Small. Each target uses the previous
-512 observations. Extract the downloaded archive under `results/` so the forecasts
+512 observations. The notebook saves each completed run in Google Drive and reuses
+valid caches after a restart. Extract the downloaded archive under `results/` so the forecasts
 land in `results/chronos/`. Then evaluate the saved predictions with:
 
 ```bash
