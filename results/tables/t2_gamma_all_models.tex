@@ -1,0 +1,40 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Effect of the ACI step size $\gamma$, averaged over the four point forecasters (LSTM, GRU, MLP, Chronos). The pattern does not depend on the forecaster.}
+\label{tab:gamma}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Method & Coverage (\%) & Finite cov. (\%) & Infinite (\%) & Recovery & Unrec. & W/O finite & W/O capped \\
+\midrule
+\multicolumn{8}{l}{\textit{Synthetic AR(1)}} \\
+Split CP & 57.0 & 57.0 & 0.0 & 113 & 147/160 & 0.55 & 0.55 \\
+ACI $\gamma=0.001$ & 79.5 & 72.7 & 15.1 & 259 & 59/160 & 0.71 & 0.73 \\
+ACI $\gamma=0.005$ & 87.7 & 79.8 & 25.0 & 128 & 7/160 & 0.79 & 0.81 \\
+ACI $\gamma=0.01$ & 88.8 & 80.2 & 29.4 & 108 & 7/160 & 0.79 & 0.82 \\
+ACI $\gamma=0.05$ & 89.8 & 77.6 & 41.0 & 67 & 1/160 & 0.76 & 0.84 \\
+ACI $\gamma=0.1$ & 89.9 & 75.3 & 47.4 & 43 & 4/160 & 0.74 & 0.86 \\
+Oracle (reference) & 90.2 & 90.2 & 0.0 & 97 & 53/160 & 1.00 & 1.00 \\
+\midrule
+\multicolumn{8}{l}{\textit{UCI electricity}} \\
+Split CP & 44.8 & 44.8 & 0.0 & 2203 & 138/160 & 0.39 & 0.39 \\
+ACI $\gamma=0.001$ & 88.7 & 88.4 & 2.7 & 229 & 29/160 & 1.07 & 1.07 \\
+ACI $\gamma=0.005$ & 89.8 & 83.7 & 24.9 & 101 & 0/160 & 1.00 & 1.24 \\
+ACI $\gamma=0.01$ & 89.9 & 81.3 & 30.4 & 101 & 0/160 & 0.97 & 1.35 \\
+ACI $\gamma=0.05$ & 90.0 & 75.9 & 44.3 & 63 & 0/160 & 1.13 & 2.04 \\
+ACI $\gamma=0.1$ & 90.0 & 73.6 & 50.8 & 39 & 0/160 & 1.24 & 2.53 \\
+Oracle (reference) & 90.1 & 90.1 & 0.0 & 362 & 55/160 & 1.00 & 1.00 \\
+\midrule
+\multicolumn{8}{l}{\textit{ENTSO-E Italy (COVID)}} \\
+Split CP & 86.0 & 86.0 & 0.0 & 405 & 6/20 & 0.91 & 0.91 \\
+ACI $\gamma=0.001$ & 89.3 & 89.3 & 0.0 & 319 & 0/20 & 0.99 & 0.99 \\
+ACI $\gamma=0.005$ & 90.1 & 90.1 & 0.0 & 145 & 0/20 & 1.01 & 1.01 \\
+ACI $\gamma=0.01$ & 90.1 & 90.0 & 0.3 & 92 & 0/20 & 1.02 & 1.02 \\
+ACI $\gamma=0.05$ & 90.0 & 89.5 & 5.0 & 85 & 0/20 & 1.04 & 1.10 \\
+ACI $\gamma=0.1$ & 90.0 & 88.7 & 11.0 & 68 & 0/20 & 1.03 & 1.20 \\
+Oracle (reference) & 90.1 & 90.1 & 0.0 & 228 & 0/20 & 1.00 & 1.00 \\
+\bottomrule
+\end{tabular}}
+\par\vspace{2pt}{\footnotesize Means over 5 seeds per condition, pooled over conditions. Coverage is post-shift (target 90\%). Finite cov.\ counts only steps with a finite interval. Infinite = share of post-shift steps with an infinite interval. Recovery = steps from the coverage trough until rolling coverage (window 100) stays $\ge 0.88$ for 50 steps, averaged over recovered runs; Unrec.\ = runs that never recovered. W/O = post-shift width divided by the post-shift oracle width; capped replaces infinite widths by $2\times$ the largest calibration score (a lower bound on the true cost).}
+\end{table}

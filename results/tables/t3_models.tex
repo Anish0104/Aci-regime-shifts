@@ -1,0 +1,34 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Forecaster comparison with ACI at $\gamma=0.05$. Chronos (zero-shot) has the fewest infinite intervals and the narrowest intervals on every dataset (shared reference), although its overhead relative to its own oracle is similar to the other forecasters; LSTM, GRU and MLP behave alike; conformalized quantile regression does not consistently reduce the cost.}
+\label{tab:models}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Forecaster & Split cov. (\%) & ACI cov. (\%) & Finite cov. (\%) & Infinite (\%) & Recovery & Unrec. & W/O own & W/O shared \\
+\midrule
+\multicolumn{9}{l}{\textit{Synthetic AR(1)}} \\
+LSTM & 52.1 & 89.7 & 76.6 & 45.1 & 70 & 0/40 & 0.83 & 0.88 \\
+GRU & 52.5 & 89.7 & 76.3 & 45.6 & 77 & 0/40 & 0.83 & 0.88 \\
+MLP & 54.8 & 89.8 & 77.2 & 43.5 & 68 & 1/40 & 0.84 & 0.87 \\
+LSTM-CQR$^\dagger$ & 45.7 & 89.7 & 74.4 & 49.0 & 77 & 0/40 & 0.91 & 0.98 \\
+Chronos & 68.5 & 89.9 & 80.3 & 29.8 & 55 & 0/40 & 0.88 & 0.72 \\
+\midrule
+\multicolumn{9}{l}{\textit{UCI electricity}} \\
+LSTM & 42.6 & 89.9 & 76.5 & 46.9 & 49 & 0/40 & 1.98 & 2.40 \\
+GRU & 40.2 & 90.0 & 75.8 & 47.5 & 80 & 0/40 & 2.05 & 2.39 \\
+MLP & 47.9 & 90.0 & 76.4 & 41.7 & 64 & 0/40 & 1.96 & 1.84 \\
+LSTM-CQR$^\dagger$ & 46.7 & 89.9 & 76.0 & 45.7 & 92 & 0/40 & 1.98 & 2.39 \\
+Chronos & 48.5 & 90.0 & 75.0 & 40.9 & 58 & 0/40 & 2.18 & 1.51 \\
+\midrule
+\multicolumn{9}{l}{\textit{ENTSO-E Italy (COVID)}} \\
+LSTM & 81.0 & 90.0 & 88.9 & 9.8 & 112 & 0/5 & 1.13 & 1.58 \\
+GRU & 87.3 & 90.1 & 89.7 & 3.3 & 132 & 0/5 & 1.10 & 1.33 \\
+MLP & 83.0 & 90.0 & 89.3 & 6.1 & 35 & 0/5 & 1.10 & 1.03 \\
+LSTM-CQR$^\dagger$ & 87.7 & 90.0 & 89.5 & 4.9 & 53 & 0/5 & 0.98 & 1.37 \\
+Chronos & 92.7 & 90.0 & 89.9 & 0.7 & 64 & 0/5 & 1.09 & 0.49 \\
+\bottomrule
+\end{tabular}}
+\par\vspace{2pt}{\footnotesize Means over 5 seeds per condition, pooled over conditions. Coverage is post-shift (target 90\%). Finite cov.\ counts only steps with a finite interval. Infinite = share of post-shift steps with an infinite interval. Recovery = steps from the coverage trough until rolling coverage (window 100) stays $\ge 0.88$ for 50 steps, averaged over recovered runs; Unrec.\ = runs that never recovered. W/O = post-shift width divided by the post-shift oracle width; capped replaces infinite widths by $2\times$ the largest calibration score (a lower bound on the true cost). Both width columns are capped. W/O own divides by the same forecaster's oracle (the overhead of adapting); W/O shared divides by the oracle averaged over the four point forecasters (absolute width, comparable across forecasters). $^\dagger$LSTM-CQR uses split CQR and ACI on CQR intervals; its ratios use the LSTM oracle. Chronos was pretrained on data that includes UCI electricity.}
+\end{table}
