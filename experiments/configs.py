@@ -2,7 +2,8 @@
 
 One config = one trained model (dataset, model, shift, speed, severity, seed). Gamma does
 not change the model, so every config carries the full list of gammas and the runner
-evaluates Split CP plus ACI at each of them on the same predictions.
+evaluates Split CP (Split CQR for the cqr model) plus ACI at each of them, and the
+post-shift oracle, on the same predictions.
 
     from experiments.configs import expand_grid
     configs = expand_grid()          # list of dicts, each with a unique "run_id"
@@ -10,8 +11,8 @@ evaluates Split CP plus ACI at each of them on the same predictions.
 import itertools
 
 GRID = dict(
-    dataset=["ar1", "uci"],
-    model=["lstm"],                       # GRU, MLP, CQR to be added
+    dataset=["ar1", "uci", "entsoe"],     # entsoe: one observed lockdown, no injected shift
+    model=["lstm", "gru", "mlp", "cqr", "chronos"],   # chronos is scored from cached forecasts
     shift_type=["mean", "variance"],
     speed=["abrupt", "gradual"],
     severity=[2.0, 4.0],
@@ -52,8 +53,8 @@ def expand_grid(quick=False, grid=None):
 
 
 def n_experiments(configs):
-    """Experiments = (Split CP + one ACI per gamma) per run."""
-    return sum(1 + len(c["gammas"]) for c in configs)
+    """Experiments per run: Split, one ACI per gamma, and the post-shift oracle (point models only)."""
+    return sum(1 + len(c["gammas"]) + (c["model"] != "cqr") for c in configs)
 
 
 if __name__ == "__main__":
