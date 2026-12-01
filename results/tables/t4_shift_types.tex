@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\small
+\caption{LSTM results by shift type, speed and severity (ACI at $\gamma=0.05$). Variance shifts and larger severities hurt Split conformal most.}
+\label{tab:shifts}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllrrrrrr}
+\toprule
+Shift & Speed & Sev. & Split cov. (\%) & ACI cov. (\%) & Finite cov. (\%) & Infinite (\%) & Recovery & W/O capped \\
+\midrule
+\multicolumn{9}{l}{\textit{Synthetic AR(1)}} \\
+mean & abrupt & 2 & 74.8 & 89.8 & 88.2 & 13.6 & 59 & 1.04 \\
+mean & abrupt & 4 & 28.3 & 89.7 & 73.8 & 59.5 & 75 & 0.86 \\
+mean & gradual & 2 & 79.2 & 89.8 & 88.7 & 9.9 & 58 & 1.02 \\
+mean & gradual & 4 & 44.4 & 89.7 & 81.7 & 43.5 & 80 & 0.83 \\
+variance & abrupt & 2 & 58.5 & 89.7 & 80.1 & 48.1 & 50 & 0.93 \\
+variance & abrupt & 4 & 29.5 & 89.7 & 51.0 & 78.8 & 78 & 0.49 \\
+variance & gradual & 2 & 64.3 & 89.7 & 83.5 & 37.7 & 77 & 0.93 \\
+variance & gradual & 4 & 38.1 & 89.7 & 66.2 & 69.4 & 81 & 0.52 \\
+\midrule
+\multicolumn{9}{l}{\textit{UCI electricity}} \\
+mean & abrupt & 2 & 69.9 & 89.9 & 88.2 & 14.8 & 41 & 2.15 \\
+mean & abrupt & 4 & 49.6 & 89.9 & 84.1 & 36.5 & 31 & 2.40 \\
+mean & gradual & 2 & 70.5 & 89.9 & 88.2 & 14.3 & 34 & 2.13 \\
+mean & gradual & 4 & 51.5 & 89.9 & 84.5 & 34.8 & 95 & 2.38 \\
+variance & abrupt & 2 & 33.0 & 89.9 & 72.4 & 63.6 & 38 & 2.24 \\
+variance & abrupt & 4 & 15.2 & 89.9 & 59.8 & 75.0 & 37 & 1.17 \\
+variance & gradual & 2 & 34.4 & 89.9 & 73.5 & 62.1 & 69 & 2.24 \\
+variance & gradual & 4 & 16.4 & 89.9 & 61.5 & 73.9 & 44 & 1.18 \\
+\bottomrule
+\end{tabular}}
+\par\vspace{2pt}{\footnotesize Means over 5 seeds per condition, pooled over conditions. Coverage is post-shift (target 90\%). Finite cov.\ counts only steps with a finite interval. Infinite = share of post-shift steps with an infinite interval. Recovery = steps from the coverage trough until rolling coverage (window 100) stays $\ge 0.88$ for 50 steps, averaged over recovered runs; Unrec.\ = runs that never recovered. W/O = post-shift width divided by the post-shift oracle width; capped replaces infinite widths by $2\times$ the largest calibration score (a lower bound on the true cost).}
+\end{table}
