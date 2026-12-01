@@ -91,7 +91,7 @@ def tradeoff(df):
         ax.set_title(TITLES[name])
         ax.set_xlabel("post-shift mean width")
         ax.set_ylabel("recovery time (steps)")
-    fig.suptitle("Faster recovery costs wider intervals (ACI, mean ± std over seeds)",
+    fig.suptitle("Recovery time vs post-shift width across ACI γ (mean ± std over seeds)",
                  fontsize=15, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     # Label each point to its right; push labels apart vertically where points cluster.
