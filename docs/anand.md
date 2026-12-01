@@ -30,6 +30,7 @@ The severity fix is in [`a2cc796`](https://github.com/Anish0104/Aci-regime-shift
 - Built a [Chronos-T5 Small wrapper](../models/chronos.py) with a no-op `fit()` and median one-step forecasts from the preceding 512 observations.
 - Created the [Colab GPU notebook](../experiments/chronos_colab.ipynb) and [forecast export script](../experiments/chronos_cache.py) for AR(1), UCI, and ENTSO-E. Added runner support for scoring calibration and test forecasts from `results/chronos/` without a GPU. The cache verifies model, context length, dataset fingerprint, and target alignment before scoring.
 - Verified the full export-to-scoring path with mock inference against the project's three series. The checks covered 2,000 AR(1), 10,522 UCI, and 4,964 ENTSO-E calibration and test forecasts for one configuration per dataset. All 21 local unit tests passed across the data and methods suites.
+- Ran real Chronos inference on an RTX 5060 Laptop GPU using PyTorch 2.11.0 with CUDA 12.8. The seed-0 sweep saved 17 verified caches with 105,140 forecasts across AR(1), UCI, and ENTSO-E. The runner scored all 102 method and learning-rate combinations. [Forecast caches](../results/chronos) · [Score summary](../results/chronos_summary.csv)
 - Wrote the report's [Data section](../report/data.md), documenting sources, shift construction, chronological splits, and leakage checks. It records that UCI Electricity appears in the Chronos pretraining corpus.
 
 ## Corrected UCI experiment
@@ -45,7 +46,7 @@ These means pool the same 40 run configurations for each method. The target cove
 
 See the [complete summary CSV](../results/uci_lstm_summary.csv), the [UCI results figure](../results/figures/uci_lstm_results.png), and its [plotting script](../experiments/plot_uci_results.py).
 
-## Figures and remaining work
+## Figures and experiment scope
 
 - Prepared the [data verification figure](../results/figures/data_verification.png) and its [regeneration script](../experiments/plot_data_results.py). The figure shows the UCI scaling correction, shift locations in all three datasets, and Italian load around the lockdown. Also drafted a handoff prompt for Anish covering the implementation and pending runs.
-- The [Colab notebook](../experiments/chronos_colab.ipynb) loaded Chronos-T5 Small on a Tesla T4. The latest shared log shows 15 of 17 seed-0 caches saved, covering all eight AR(1) cases and seven of eight UCI cases. The remaining UCI case and ENTSO-E still need confirmation. The export archive is pending locally, so real forecast scoring is still pending.
+- The completed Chronos results cover seed 0. Generate seeds 1–4 with the [local CUDA exporter](../experiments/chronos_cache.py) by omitting `--quick`. It reuses existing valid caches.
