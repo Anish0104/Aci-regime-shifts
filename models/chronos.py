@@ -20,7 +20,7 @@ class ChronosForecaster:
     def fit(self, X, y):
         return self
 
-    def predict(self, X):
+    def predict(self, X, *, on_progress=None):
         """Return the sample median for each row of historical observations."""
         import torch
         from chronos import ChronosPipeline
@@ -39,6 +39,8 @@ class ChronosForecaster:
             context = torch.tensor(X[start:end, -CONTEXT_LENGTH:], dtype=torch.float32)
             samples = self.pipeline.predict(context, prediction_length=1, num_samples=self.num_samples)
             forecasts[start:end] = np.median(samples.float().cpu().numpy()[:, :, 0], axis=1)
+            if on_progress is not None:
+                on_progress(min(end, len(X)), len(X))
         return forecasts
 
 

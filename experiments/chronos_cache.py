@@ -1,6 +1,7 @@
 """Generate runner-ready Chronos predictions on a Colab GPU."""
 import argparse
 from pathlib import Path
+from time import monotonic
 from zipfile import BadZipFile
 
 import numpy as np
@@ -23,8 +24,11 @@ def main():
     grid = {"dataset": args.datasets, "model": ["chronos"]}
     model = ChronosForecaster(batch_size=args.batch_size)
     args.cache_dir.mkdir(parents=True, exist_ok=True)
-    for cfg in expand_grid(quick=args.quick, grid=grid):
+    configs = expand_grid(quick=args.quick, grid=grid)
+    print(f"Checking {len(configs)} Chronos cases in {args.cache_dir}", flush=True)
+    for index, cfg in enumerate(configs, start=1):
         run_id = cfg["run_id"]
+        print(f"[{index}/{len(configs)}] Preparing {run_id}", flush=True)
         series, _ = load_series(cfg)
         first_target, _ = chronological_split(len(series))
         try:
@@ -36,7 +40,18 @@ def main():
             continue
         set_seed(cfg["seed"])
         X, _ = make_windows(series[first_target - CONTEXT_LENGTH:], CONTEXT_LENGTH)
-        predictions = model.predict(X)
+        print(f"Forecasting {len(X):,} targets", flush=True)
+        started = last_update = monotonic()
+
+        def show_progress(done, total):
+            nonlocal last_update
+            now = monotonic()
+            if done == total or now - last_update >= 10:
+                print(f"  {done:,}/{total:,} forecasts ({done / total:.0%})"
+                      f" · {now - started:.0f}s elapsed", flush=True)
+                last_update = now
+
+        predictions = model.predict(X, on_progress=show_progress)
         path = args.cache_dir / f"{run_id}.npz"
         temporary = path.with_suffix(".npz.tmp")
         with temporary.open("wb") as file:
@@ -45,6 +60,7 @@ def main():
         temporary.replace(path)
         load_cached(run_id, series, first_target, cache_dir=args.cache_dir)
         print(f"Saved {path.name} ({len(predictions)} forecasts)", flush=True)
+    print(f"All {len(configs)} requested Chronos cases are cached.", flush=True)
 
 
 if __name__ == "__main__":
