@@ -1,10 +1,11 @@
-"""Generate runner-ready Chronos predictions on a Colab GPU."""
+"""Generate and resume Chronos forecasts on a CUDA GPU."""
 import argparse
 from pathlib import Path
 from time import monotonic
 from zipfile import BadZipFile
 
 import numpy as np
+import torch
 
 from data.splits import chronological_split, make_windows
 from experiments.configs import expand_grid
@@ -23,6 +24,7 @@ def main():
     args = parser.parse_args()
     grid = {"dataset": args.datasets, "model": ["chronos"]}
     model = ChronosForecaster(batch_size=args.batch_size)
+    cuda_checked = False
     args.cache_dir.mkdir(parents=True, exist_ok=True)
     configs = expand_grid(quick=args.quick, grid=grid)
     print(f"Checking {len(configs)} Chronos cases in {args.cache_dir}", flush=True)
@@ -38,6 +40,17 @@ def main():
         else:
             print(f"Using cached {run_id}", flush=True)
             continue
+        if not cuda_checked:
+            try:
+                torch.ones(1, device="cuda").item()
+            except (AssertionError, RuntimeError) as error:
+                raise SystemExit(
+                    f"CUDA check failed with PyTorch {torch.__version__}: {error}\n"
+                    "Install a CUDA-enabled PyTorch build that supports your GPU."
+                ) from error
+            print(f"Using {torch.cuda.get_device_name()} with PyTorch {torch.__version__}",
+                  flush=True)
+            cuda_checked = True
         set_seed(cfg["seed"])
         X, _ = make_windows(series[first_target - CONTEXT_LENGTH:], CONTEXT_LENGTH)
         print(f"Forecasting {len(X):,} targets", flush=True)

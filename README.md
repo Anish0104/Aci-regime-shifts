@@ -71,5 +71,14 @@ python -m experiments.runner --quick --models chronos --datasets ar1 uci entsoe
 Omit `--quick` in both steps for the full seed grid. The evaluation step uses the cached
 forecasts and runs without a GPU or the Chronos package.
 
+To generate the same caches on a local NVIDIA GPU, install a CUDA-enabled
+PyTorch build for your GPU and `chronos-forecasting`, then run:
+
+```bash
+python -u -m experiments.chronos_cache --quick
+```
+
+The script reports GPU progress and resumes from valid files in `results/chronos/`.
+
 For UCI runs saved before seasonal scaling was introduced, use `--force` to regenerate
 the existing run records with the corrected shift size.
